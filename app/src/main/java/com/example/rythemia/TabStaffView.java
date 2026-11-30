@@ -162,13 +162,11 @@ public class TabStaffView extends View {
 
         int notesPerBeat = 4;
         if (measures != null && !measures.isEmpty()) {
-            int totalEvents = 0;
-            for (TabMeasure m : measures) {
-                if (m.events != null) totalEvents += m.events.size();
-            }
-            if (totalEvents == 4) notesPerBeat = 1;
-            else if (totalEvents == 8) notesPerBeat = 2;
-            else if (totalEvents == 16) notesPerBeat = 4;
+            TabMeasure firstMeasure = measures.get(0);
+            int firstBarEvents = (firstMeasure != null && firstMeasure.events != null) ? firstMeasure.events.size() : 16;
+            if (firstBarEvents == 4) notesPerBeat = 1;
+            else if (firstBarEvents == 8) notesPerBeat = 2;
+            else if (firstBarEvents == 16) notesPerBeat = 4;
         }
 
         float beatW = (staffW - dp(BEAT_INSET) * 2 - dp(BEAT_GAP)) / 2f;

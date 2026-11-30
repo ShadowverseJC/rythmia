@@ -19,7 +19,6 @@ import com.example.rythemia.data.TabConverters;
 import com.example.rythemia.databinding.FragmentExerciseIntroBinding;
 import com.example.rythemia.practice.Lessons;
 import com.example.rythemia.practice.Progress;
-import com.example.rythemia.practice.RunResult;
 import com.example.rythemia.practice.TabMeasure;
 import com.example.rythemia.practice.Tempo;
 
@@ -84,9 +83,13 @@ public class ExerciseIntroFragment extends Fragment {
         binding.appBar.back.setOnClickListener(v -> nav.popBackStack());
         binding.appBar.avatar.setOnClickListener(v -> nav.navigate(R.id.action_exercise_to_profile));
         binding.homeButton.setOnClickListener(v -> nav.popBackStack(R.id.dashboardFragment, false));
-        // No playback yet: Play reports a sample run at the chosen tempo
-        binding.playButton.setOnClickListener(v -> nav.navigate(R.id.action_exercise_to_score,
-                RunResult.sample(exerciseId, bpm).toBundle()));
+        
+        binding.playButton.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putString("exercise_id", exerciseId);
+            args.putInt("bpm", bpm);
+            nav.navigate(R.id.action_exercise_to_live, args);
+        });
     }
 
     private static final class ExerciseDetailsData {

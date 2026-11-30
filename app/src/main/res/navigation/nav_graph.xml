@@ -53,11 +53,23 @@
         android:name="com.example.rythemia.ExerciseIntroFragment"
         tools:layout="@layout/fragment_exercise_intro">
         <action
+            android:id="@+id/action_exercise_to_live"
+            app:destination="@id/liveExerciseFragment" />
+        <action
             android:id="@+id/action_exercise_to_score"
             app:destination="@id/scoreReportFragment" />
         <action
             android:id="@+id/action_exercise_to_profile"
             app:destination="@id/profileFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/liveExerciseFragment"
+        android:name="com.example.rythemia.LiveExerciseFragment"
+        tools:layout="@layout/fragment_live_exercise">
+        <action
+            android:id="@+id/action_live_to_score"
+            app:destination="@id/scoreReportFragment" />
     </fragment>
 
     <fragment
