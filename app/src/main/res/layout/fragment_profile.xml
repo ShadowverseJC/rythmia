@@ -162,12 +162,6 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/account" />
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_up" />
             </LinearLayout>
 
             <LinearLayout
@@ -209,11 +203,6 @@
                             tools:text="quack_sabbath"
                             android:textColor="@color/text_primary" />
                     </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        style="@style/Widget.Rhythmia.Button.Small"
-                        android:layout_marginStart="12dp"
-                        android:text="@string/edit" />
                 </LinearLayout>
 
                 <View
@@ -252,11 +241,6 @@
                             tools:text="duck@rock.com"
                             android:textColor="@color/text_primary" />
                     </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        style="@style/Widget.Rhythmia.Button.Small"
-                        android:layout_marginStart="12dp"
-                        android:text="@string/edit" />
                 </LinearLayout>
 
                 <View
@@ -295,11 +279,6 @@
                             android:text="@string/password_mask"
                             android:textColor="@color/text_primary" />
                     </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        style="@style/Widget.Rhythmia.Button.Small"
-                        android:layout_marginStart="12dp"
-                        android:text="@string/reset" />
                 </LinearLayout>
             </LinearLayout>
 
