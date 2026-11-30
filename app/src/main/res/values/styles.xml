@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Type scale (Figma text styles) -->
     <style name="Text">
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:includeFontPadding">false</item>
@@ -87,7 +86,6 @@
         <item name="cornerSize">50%</item>
     </style>
 
-    <!-- Chips -->
     <style name="Chip">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -128,7 +126,6 @@
         <item name="android:textColor">@color/star_gold</item>
     </style>
 
-    <!-- Text fields -->
     <style name="Widget.Rhythmia.Input" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">56dp</item>
@@ -143,7 +140,6 @@
         <item name="android:textCursorDrawable">@null</item>
     </style>
 
-    <!-- Buttons -->
     <style name="Widget.Rhythmia.Button" parent="Widget.Material3.Button">
         <item name="android:layout_height">54dp</item>
         <item name="android:minHeight">0dp</item>
@@ -201,8 +197,6 @@
         <item name="android:textColor">@color/text_primary</item>
     </style>
 
-    <!-- A field's validation message, shown under it in place of TextInputLayout so the custom
-         inputs keep their look. TalkBack reads it out when it appears. -->
     <style name="Text.FieldError" parent="Text.BodySmall">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -214,8 +208,6 @@
         <item name="android:accessibilityLiveRegion">polite</item>
     </style>
 
-    <!-- Landscape sign-in / sign-up subtitle: dropped on short screens so the form fits
-         without scrolling (shown again in values-h420dp) -->
     <style name="Text.BodySmall.AuthSubtitle">
         <item name="android:visibility">gone</item>
     </style>

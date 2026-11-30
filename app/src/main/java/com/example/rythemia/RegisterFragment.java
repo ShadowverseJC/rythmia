@@ -45,6 +45,7 @@ public class RegisterFragment extends Fragment {
         FieldErrors.clearOnEdit(binding.username, binding.usernameError);
         FieldErrors.clearOnEdit(binding.email, binding.emailError);
         FieldErrors.clearOnEdit(binding.password, binding.passwordError);
+        PasswordToggle.attach(binding.password, binding.passwordToggle);
         binding.createAccountButton.setOnClickListener(v -> register());
         binding.loginLink.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).popBackStack()
@@ -57,9 +58,9 @@ public class RegisterFragment extends Fragment {
         String email = String.valueOf(binding.email.getText()).trim();
         String password = String.valueOf(binding.password.getText());
         AccountValidator.Errors errors = validator.forRegistration(username, email, password);
-        FieldErrors.show(binding.username, binding.usernameError, message(errors.username));
-        FieldErrors.show(binding.email, binding.emailError, message(errors.email));
-        FieldErrors.show(binding.password, binding.passwordError, message(errors.password));
+        FieldErrors.show(binding.usernameError, message(errors.username));
+        FieldErrors.show(binding.emailError, message(errors.email));
+        FieldErrors.show(binding.passwordError, message(errors.password));
         if (!errors.any()) {
             WindowCompat.getInsetsController(requireActivity().getWindow(), binding.getRoot())
                     .hide(WindowInsetsCompat.Type.ime());
@@ -84,12 +85,10 @@ public class RegisterFragment extends Fragment {
                 }
                 return;
             case USERNAME_TAKEN:
-                FieldErrors.show(binding.username, binding.usernameError,
-                        getString(R.string.error_username_taken));
+                FieldErrors.show(binding.usernameError, getString(R.string.error_username_taken));
                 break;
             case EMAIL_TAKEN:
-                FieldErrors.show(binding.email, binding.emailError,
-                        getString(R.string.error_email_taken));
+                FieldErrors.show(binding.emailError, getString(R.string.error_email_taken));
                 break;
             default:
                 Snackbar.make(binding.getRoot(), R.string.error_generic, Snackbar.LENGTH_LONG)

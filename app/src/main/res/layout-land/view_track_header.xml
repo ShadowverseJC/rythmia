@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Landscape: a compact row in the Rhythm tracks list. The active track is marked selected;
-     tracks don't expand here, so there is no chevron. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

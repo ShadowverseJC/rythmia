@@ -43,6 +43,7 @@ public class LoginFragment extends Fragment {
 
         FieldErrors.clearOnEdit(binding.username, binding.usernameError);
         FieldErrors.clearOnEdit(binding.password, binding.passwordError);
+        PasswordToggle.attach(binding.password, binding.passwordToggle);
         binding.loginButton.setOnClickListener(v -> logIn());
         binding.createAccountLink.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_login_to_register)
@@ -54,8 +55,8 @@ public class LoginFragment extends Fragment {
         String username = String.valueOf(binding.username.getText()).trim();
         String password = String.valueOf(binding.password.getText());
         AccountValidator.Errors errors = validator.forLogin(username, password);
-        FieldErrors.show(binding.username, binding.usernameError, message(errors.username));
-        FieldErrors.show(binding.password, binding.passwordError, message(errors.password));
+        FieldErrors.show(binding.usernameError, message(errors.username));
+        FieldErrors.show(binding.passwordError, message(errors.password));
         if (!errors.any()) {
             WindowCompat.getInsetsController(requireActivity().getWindow(), binding.getRoot())
                     .hide(WindowInsetsCompat.Type.ime());

@@ -26,7 +26,6 @@
             android:paddingEnd="20dp"
             android:paddingBottom="28dp">
 
-            <!-- Title -->
             <TextView
                 style="@style/Text.Display"
                 android:layout_width="match_parent"
@@ -56,7 +55,6 @@
                 android:layout_marginTop="8dp"
                 tools:text="120 BPM" />
 
-            <!-- Result card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -179,7 +177,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Breakdown card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -241,7 +238,6 @@
                     app:missedNotes="5,6,14,15"
                     app:staffMode="result" />
 
-                <!-- Stats -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -345,7 +341,6 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Insight -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -380,7 +375,6 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Action bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
