@@ -1,12 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. Rhythmia is dark-only. -->
     <style name="Base.Theme.Rythemia" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent_primary</item>
         <item name="colorOnPrimary">@color/accent_on_primary</item>
         <item name="colorSecondary">@color/accent_secondary</item>
         <item name="colorOnSecondary">@color/accent_on_secondary</item>
         <item name="colorSurface">@color/bg_surface</item>
-        <!-- Dialogs and other Material 3 containers -->
         <item name="colorSurfaceContainerHigh">@color/bg_raised</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOnSurface">@color/text_primary</item>

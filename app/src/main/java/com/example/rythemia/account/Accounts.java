@@ -1,7 +1,5 @@
 package com.example.rythemia.account;
 
-import android.database.sqlite.SQLiteConstraintException;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
@@ -27,11 +25,9 @@ public final class Accounts {
     }
 
     private final UserDao users;
-    private final PasswordHasher hasher;
 
-    public Accounts(@NonNull UserDao users, @NonNull PasswordHasher hasher) {
+    public Accounts(@NonNull UserDao users) {
         this.users = users;
-        this.hasher = hasher;
     }
 
     /** Creates an account unless the username or email (ignoring case) is already used. */
@@ -43,24 +39,15 @@ public final class Accounts {
         if (taken != null) {
             return taken;
         }
-        PasswordHasher.Hash hash = hasher.hash(password.toCharArray());
+        byte[] salt = PasswordHasher.newSalt();
         User user = new User();
         user.username = username;
         user.email = email;
-        user.passwordHash = hash.hash;
-        user.passwordSalt = hash.salt;
-        user.passwordIterations = hash.iterations;
+        user.passwordSalt = salt;
+        user.passwordHash = PasswordHasher.hash(password, salt);
+        user.passwordIterations = PasswordHasher.ITERATIONS;
         user.createdAt = System.currentTimeMillis();
-        try {
-            return new RegisterResult(Registration.CREATED, users.insert(user));
-        } catch (SQLiteConstraintException e) {
-            // The unique indexes caught a clash the check above missed
-            taken = checkTaken(username, email);
-            if (taken != null) {
-                return taken;
-            }
-            throw e;
-        }
+        return new RegisterResult(Registration.CREATED, users.insert(user));
     }
 
     /**
@@ -73,9 +60,8 @@ public final class Accounts {
         if (user == null) {
             return Session.NO_USER;
         }
-        PasswordHasher.Hash stored = new PasswordHasher.Hash(
-                user.passwordHash, user.passwordSalt, user.passwordIterations);
-        return hasher.verify(password.toCharArray(), stored) ? user.id : Session.NO_USER;
+        return PasswordHasher.matches(password, user.passwordSalt, user.passwordHash)
+                ? user.id : Session.NO_USER;
     }
 
     private RegisterResult checkTaken(String username, String email) {

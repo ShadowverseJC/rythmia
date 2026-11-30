@@ -27,7 +27,7 @@ public class AccountViewModel extends AndroidViewModel {
 
     public AccountViewModel(@NonNull Application application) {
         super(application);
-        accounts = new Accounts(AppDatabase.get(application).users(), new PasswordHasher());
+        accounts = new Accounts(AppDatabase.get(application).users());
         session = new Session(application);
     }
 

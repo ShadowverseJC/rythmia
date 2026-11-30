@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Landscape: greeting and progress across the top; below, the tracks and lessons lists pick
-     the lesson shown in the card beside them. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -29,7 +27,6 @@
             android:paddingEnd="20dp"
             android:paddingBottom="14dp">
 
-            <!-- Greeting and progress -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -57,7 +54,6 @@
                         android:text="@string/dashboard_subtitle" />
                 </LinearLayout>
 
-                <!-- Progress card -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -70,7 +66,6 @@
                     android:paddingEnd="15dp"
                     android:paddingBottom="12dp">
 
-                    <!-- Rank and stars share the width 232:188, as in the design -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -112,7 +107,6 @@
                                     android:layout_height="wrap_content"
                                     android:text="@string/rank" />
 
-                                <!-- Wraps after the hyphen, not mid-word, on narrow screens -->
                                 <TextView
                                     android:id="@+id/rank_value"
                                     style="@style/Text.TitleMedium"
@@ -159,7 +153,6 @@
                                     android:textColor="@color/text_muted" />
                             </LinearLayout>
 
-                            <!-- Stars earned out of the total; the fill's weight is set from the data -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="7dp"
@@ -179,7 +172,6 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Star tiers -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -230,8 +222,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Tracks, lessons and the selected lesson. The card stretches to the row, which is
-                 at least the card's 198dp design height (the lists are a little shorter). -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -274,7 +264,6 @@
                         android:layout_marginTop="6dp" />
                 </LinearLayout>
 
-                <!-- Lessons in the selected (Beginner) track -->
                 <LinearLayout
                     android:id="@+id/beginner_lessons"
                     android:layout_width="0dp"

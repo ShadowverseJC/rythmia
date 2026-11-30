@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Landscape: a selectable row in the Lessons list. The selected lesson's details show in the
-     card beside the lists, so the row has no chevron or inline details. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

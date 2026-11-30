@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Landscape: lesson details and the full bar of tab on the start side; tempo and the
-     Home/Play actions in a fixed-width column on the end side. The tab side scrolls on
-     screens too short to fit it; the actions stay put. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -26,7 +23,6 @@
         android:paddingEnd="20dp"
         android:paddingBottom="10dp">
 
-        <!-- Lesson and tablature -->
         <androidx.core.widget.NestedScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -45,7 +41,6 @@
                     android:text="@string/lesson_sixteenth"
                     android:textSize="26sp" />
 
-                <!-- Technique, meter and best result; wraps onto two lines when narrow -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -107,7 +102,6 @@
                     </LinearLayout>
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
-                <!-- Tab card: fills the rest of the column -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -159,7 +153,6 @@
                         android:layout_weight="1"
                         android:minHeight="4dp" />
 
-                    <!-- All four beats on one staff, scaled to the card's width -->
                     <com.example.rythemia.TabStaffView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -187,7 +180,6 @@
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
-        <!-- Tempo and playback -->
         <LinearLayout
             android:layout_width="224dp"
             android:layout_height="match_parent"
@@ -200,7 +192,6 @@
                 android:layout_weight="1"
                 android:fillViewport="true">
 
-                <!-- Tempo card: fills the column above the actions -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -333,7 +324,6 @@
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
 
-            <!-- Actions -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

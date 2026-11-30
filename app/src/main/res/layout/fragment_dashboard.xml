@@ -26,7 +26,6 @@
             android:paddingEnd="20dp"
             android:paddingBottom="40dp">
 
-            <!-- Greeting -->
             <TextView
                 android:id="@+id/greeting"
                 style="@style/Text.Display"
@@ -40,7 +39,6 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/dashboard_subtitle" />
 
-            <!-- Progress card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -121,7 +119,6 @@
                         android:textColor="@color/text_muted" />
                 </LinearLayout>
 
-                <!-- Stars earned out of the total; the fill's weight is set from the data -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="10dp"
@@ -201,7 +198,6 @@
                 android:layout_marginTop="20dp"
                 android:text="@string/rhythm_tracks" />
 
-            <!-- Beginner Rhythm (expandable, starts expanded) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -243,7 +239,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Intermediate Rhythm (collapsed) -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -256,7 +251,6 @@
                     layout="@layout/view_track_header" />
             </FrameLayout>
 
-            <!-- Advanced Rhythm (collapsed) -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

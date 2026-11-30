@@ -37,8 +37,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // Someone still logged in from last time goes straight to the dashboard. The graph is
-        // set here rather than in the layout so the start can depend on the session; after a
-        // rotation the nav controller restores its own back stack instead.
+        // set here rather than in the layout so the start can depend on the sessio
+        // after rotation the nav controller restores its own back stack instead.
         NavHostFragment host = (NavHostFragment) Objects.requireNonNull(
                 getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment));
         NavController nav = host.getNavController();

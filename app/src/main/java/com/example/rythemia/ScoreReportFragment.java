@@ -2,18 +2,12 @@ package com.example.rythemia;
 
 import android.content.Context;
 import android.os.Bundle;
-import android.text.Spannable;
-import android.text.SpannableStringBuilder;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
-import androidx.core.text.HtmlCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -63,7 +57,7 @@ public class ScoreReportFragment extends Fragment {
 
         binding.tempoChip.setText(getString(R.string.bpm_format, run.bpm));
         binding.tempoValue.setText(String.valueOf(run.bpm));
-        binding.insight.setText(insightText());
+        binding.insight.setText(getString(R.string.insight, Tempo.clamp(run.bpm - 10), run.bpm));
 
         NavController nav = NavHostFragment.findNavController(this);
         binding.appBar.backLabel.setText(R.string.lesson_sixteenth);
@@ -92,22 +86,6 @@ public class ScoreReportFragment extends Fragment {
                         .show();
             }
         });
-    }
-
-    /**
-     * Suggests practicing a little slower than this run, and highlights the missed counts in
-     * the primary text color.
-     */
-    private CharSequence insightText() {
-        SpannableStringBuilder text = new SpannableStringBuilder(HtmlCompat.fromHtml(
-                getString(R.string.insight, Tempo.clamp(run.bpm - 10), run.bpm),
-                HtmlCompat.FROM_HTML_MODE_LEGACY));
-        int primary = ContextCompat.getColor(requireContext(), R.color.text_primary);
-        for (StyleSpan bold : text.getSpans(0, text.length(), StyleSpan.class)) {
-            text.setSpan(new ForegroundColorSpan(primary), text.getSpanStart(bold),
-                    text.getSpanEnd(bold), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        return text;
     }
 
     @Override

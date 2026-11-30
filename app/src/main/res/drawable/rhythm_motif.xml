@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Figma "Rhythm motif": a string with alternating downstroke (pink) and upstroke (cyan) notes -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="280dp"
     android:height="20dp"
