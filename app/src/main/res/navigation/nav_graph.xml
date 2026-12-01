@@ -40,6 +40,7 @@
         <action
             android:id="@+id/action_dashboard_to_profile"
             app:destination="@id/profileFragment" />
+        <!-- The saved login points at an account that no longer exists -->
         <action
             android:id="@+id/action_dashboard_to_login"
             app:destination="@id/loginFragment"
@@ -75,6 +76,9 @@
         android:id="@+id/scoreReportFragment"
         android:name="com.example.rythemia.ScoreReportFragment"
         tools:layout="@layout/fragment_score_report">
+        <action
+            android:id="@+id/action_score_to_live"
+            app:destination="@id/liveExerciseFragment" />
         <action
             android:id="@+id/action_score_to_profile"
             app:destination="@id/profileFragment" />

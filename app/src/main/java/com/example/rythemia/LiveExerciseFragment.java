@@ -60,7 +60,7 @@ public class LiveExerciseFragment extends Fragment {
 
         NavController nav = NavHostFragment.findNavController(this);
         binding.appBar.backLabel.setText(R.string.track_beginner);
-        binding.appBar.back.setOnClickListener(v -> nav.popBackStack());
+        binding.appBar.back.setVisibility(View.GONE);
 
         AppDatabase db = AppDatabase.get(requireContext());
         Background.run(() -> db.exercises().getExercise(exerciseId), (exercise, error) -> {
@@ -101,7 +101,8 @@ public class LiveExerciseFragment extends Fragment {
                         }
                     }
                     if (hits == 0 && misses == 0) {
-                        hits = notes.size();
+                        hits = 0;
+                        misses = notes.size();
                     }
                     RunResult runResult = new RunResult(exerciseId, bpm, hits, misses, missedIndices.toString());
                     nav.navigate(R.id.action_live_to_score, runResult.toBundle());

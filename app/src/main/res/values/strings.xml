@@ -110,6 +110,10 @@
     <string name="notes_correct">Notes correct</string>
     <string name="silver_star">Silver star</string>
     <string name="stars_for_lesson">2 of 3 stars for this lesson</string>
+    <plurals name="lesson_stars_earned">
+        <item quantity="one">%d star for this lesson</item>
+        <item quantity="other">%d stars for this lesson</item>
+    </plurals>
     <string name="stars_for_lesson_suffix"> for this lesson</string>
     <string name="note_breakdown">Note breakdown</string>
     <string name="hit">Hit</string>

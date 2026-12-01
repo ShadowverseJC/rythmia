@@ -82,8 +82,8 @@ public class ScoreReportFragment extends Fragment {
         binding.starTitle.setText(tier.label);
 
         int earnedStars = tier.stars();
-        binding.starDescription.setText(getResources().getQuantityString(R.plurals.stars_count,
-                earnedStars, earnedStars) + " for this lesson");
+        binding.starDescription.setText(getResources().getQuantityString(R.plurals.lesson_stars_earned,
+                earnedStars, earnedStars));
 
         AppDatabase db = AppDatabase.get(requireContext());
         Background.run(() -> {
@@ -114,10 +114,15 @@ public class ScoreReportFragment extends Fragment {
 
         NavController nav = NavHostFragment.findNavController(this);
         binding.appBar.backLabel.setText(R.string.track_beginner);
-        binding.appBar.back.setOnClickListener(v -> nav.popBackStack());
+        binding.appBar.back.setVisibility(View.GONE);
         binding.appBar.avatar.setOnClickListener(v -> nav.navigate(R.id.action_score_to_profile));
         binding.homeButton.setOnClickListener(v -> nav.popBackStack(R.id.dashboardFragment, false));
-        binding.retryButton.setOnClickListener(v -> nav.popBackStack());
+        binding.retryButton.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putString("exercise_id", run.lessonId);
+            args.putInt("bpm", run.bpm);
+            nav.navigate(R.id.action_score_to_live, args);
+        });
     }
 
     private static final class ScoreData {
