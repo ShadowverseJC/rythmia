@@ -88,15 +88,22 @@ public class LiveExerciseFragment extends Fragment {
                     finished = true;
                     int hits = 0;
                     int misses = 0;
-                    for (LiveStaffView.NotePosition np : binding.liveStaffView.getNotePositions()) {
-                        if (np.hit != null && np.hit) hits++;
-                        else misses++;
+                    StringBuilder missedIndices = new StringBuilder();
+                    List<LiveStaffView.NotePosition> notes = binding.liveStaffView.getNotePositions();
+                    for (int i = 0; i < notes.size(); i++) {
+                        LiveStaffView.NotePosition np = notes.get(i);
+                        if (np.hit != null && np.hit) {
+                            hits++;
+                        } else {
+                            misses++;
+                            if (missedIndices.length() > 0) missedIndices.append(",");
+                            missedIndices.append(i);
+                        }
                     }
                     if (hits == 0 && misses == 0) {
-                        hits = 12;
-                        misses = 4;
+                        hits = notes.size();
                     }
-                    RunResult runResult = new RunResult(exerciseId, bpm, hits, misses);
+                    RunResult runResult = new RunResult(exerciseId, bpm, hits, misses, missedIndices.toString());
                     nav.navigate(R.id.action_live_to_score, runResult.toBundle());
                 } else {
                     handler.postDelayed(this, 16); // ~60fps

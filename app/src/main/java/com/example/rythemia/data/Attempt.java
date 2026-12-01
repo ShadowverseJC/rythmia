@@ -6,9 +6,12 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import com.example.rythemia.practice.Lessons;
+import com.example.rythemia.practice.Progress;
+
 /**
  * One finished run of a lesson. Stars, best results, rank and top speed are all worked out from
- * these rows (see {@link com.example.rythemia.practice.Progress}) rather than stored, so they
+ * these rows (see {@link Progress}) rather than stored, so they
  * can never disagree with the history. Deleting a user deletes their attempts.
  */
 @Entity(tableName = "attempts",
@@ -22,7 +25,7 @@ public class Attempt {
 
     public long userId;
 
-    /** A stable id from {@link com.example.rythemia.practice.Lessons}, not the display name. */
+    /** A stable id from {@link Lessons}, not the display name. */
     @NonNull
     public String lessonId = "";
 
@@ -31,6 +34,9 @@ public class Attempt {
     public int hits;
 
     public int misses;
+
+    @NonNull
+    public String missedNotes = "";
 
     /** When the run finished, in epoch milliseconds. */
     public long timestamp;

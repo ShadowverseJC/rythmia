@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "bf7d3d9d66c773e82d992af2e875fcf9",
+    "identityHash": "e6392c1ada28ddc78bc2b25fb58f822f",
     "entities": [
       {
         "tableName": "users",
@@ -80,7 +80,7 @@
       },
       {
         "tableName": "attempts",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `lessonId` TEXT NOT NULL, `bpm` INTEGER NOT NULL, `hits` INTEGER NOT NULL, `misses` INTEGER NOT NULL, `timestamp` INTEGER NOT NULL, FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `lessonId` TEXT NOT NULL, `bpm` INTEGER NOT NULL, `hits` INTEGER NOT NULL, `misses` INTEGER NOT NULL, `missedNotes` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -116,6 +116,12 @@
             "fieldPath": "misses",
             "columnName": "misses",
             "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "missedNotes",
+            "columnName": "missedNotes",
+            "affinity": "TEXT",
             "notNull": true
           },
           {
@@ -279,7 +285,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bf7d3d9d66c773e82d992af2e875fcf9')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e6392c1ada28ddc78bc2b25fb58f822f')"
     ]
   }
 }

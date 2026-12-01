@@ -15,16 +15,21 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.rythemia.data.AppDatabase;
 import com.example.rythemia.data.Attempt;
 import com.example.rythemia.data.Background;
+import com.example.rythemia.data.ExerciseCategoryEntity;
+import com.example.rythemia.data.ExerciseEntity;
 import com.example.rythemia.data.Session;
+import com.example.rythemia.data.TabConverters;
 import com.example.rythemia.databinding.FragmentScoreReportBinding;
+import com.example.rythemia.practice.Progress;
 import com.example.rythemia.practice.RunResult;
-import com.example.rythemia.practice.Tempo;
+import com.example.rythemia.practice.TabMeasure;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.List;
+
 /**
- * Reports a finished run and records it as an attempt. Only the tempo comes from the run so
- * far: the grade, accuracy and note breakdown still show the sample run that
- * {@link RunResult#sample} reports, until playback can produce real results.
+ * Reports a finished run and records it as an attempt. Dynamically pulls exercise details,
+ * tempo, hits, misses, accuracy, and star tier from the database and the run result.
  */
 public class ScoreReportFragment extends Fragment {
 
@@ -55,16 +60,74 @@ public class ScoreReportFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        binding.tempoChip.setText(getString(R.string.bpm_format, run.bpm));
-        binding.tempoValue.setText(String.valueOf(run.bpm));
-        binding.insight.setText(getString(R.string.insight, Tempo.clamp(run.bpm - 10), run.bpm));
+        binding.bpmCount.setText(String.valueOf(run.bpm));
+        binding.hitsValue.setText(String.valueOf(run.hits));
+        binding.hitsCount.setText(String.valueOf(run.hits));
+        binding.missesCount.setText(String.valueOf(run.misses));
+
+        int totalNotes = run.hits + run.misses;
+        binding.hitsTotal.setText(getString(R.string.notes_correct_total_format, totalNotes));
+
+        int accuracy = Progress.accuracy(run.hits, run.misses);
+        binding.gradeValue.setText(accuracy + "%");
+        binding.progressIndicator.setProgress(accuracy);
+
+        Progress.Tier tier = Progress.Tier.of(run.hits, run.misses);
+        if (tier.icon != 0) {
+            binding.starIcon.setImageResource(tier.icon);
+            binding.starIcon.setVisibility(View.VISIBLE);
+        } else {
+            binding.starIcon.setVisibility(View.GONE);
+        }
+        binding.starTitle.setText(tier.label);
+
+        int earnedStars = tier.stars();
+        binding.starDescription.setText(getResources().getQuantityString(R.plurals.stars_count,
+                earnedStars, earnedStars) + " for this lesson");
+
+        AppDatabase db = AppDatabase.get(requireContext());
+        Background.run(() -> {
+            ExerciseEntity exercise = db.exercises().getExercise(run.lessonId);
+            String categoryTitle = "";
+            if (exercise != null) {
+                List<ExerciseCategoryEntity> cats = db.exercises().getCategories();
+                for (ExerciseCategoryEntity cat : cats) {
+                    if (cat.id.equals(exercise.categoryId)) {
+                        categoryTitle = cat.title;
+                        break;
+                    }
+                }
+            }
+            return new ScoreData(exercise, categoryTitle);
+        }, (data, error) -> {
+            if (binding != null && data != null && data.exercise != null) {
+                String headerText = data.categoryTitle + " - " + data.exercise.title;
+                binding.exerciseTitleHeader.setText(headerText);
+                binding.exerciseTag.setText(data.exercise.tags);
+                List<TabMeasure> measures = TabConverters.toTabMeasures(data.exercise.tabsJson);
+                binding.tabStaffView.setTabs(measures);
+                if (!run.missedNotes.isEmpty()) {
+                    binding.tabStaffView.setMissedNotes(run.missedNotes);
+                }
+            }
+        });
 
         NavController nav = NavHostFragment.findNavController(this);
-        binding.appBar.backLabel.setText(R.string.lesson_sixteenth);
+        binding.appBar.backLabel.setText(R.string.track_beginner);
         binding.appBar.back.setOnClickListener(v -> nav.popBackStack());
         binding.appBar.avatar.setOnClickListener(v -> nav.navigate(R.id.action_score_to_profile));
         binding.homeButton.setOnClickListener(v -> nav.popBackStack(R.id.dashboardFragment, false));
         binding.retryButton.setOnClickListener(v -> nav.popBackStack());
+    }
+
+    private static final class ScoreData {
+        final ExerciseEntity exercise;
+        final String categoryTitle;
+
+        ScoreData(ExerciseEntity exercise, String categoryTitle) {
+            this.exercise = exercise;
+            this.categoryTitle = categoryTitle;
+        }
     }
 
     private void record(RunResult run) {
@@ -79,6 +142,7 @@ public class ScoreReportFragment extends Fragment {
         attempt.bpm = run.bpm;
         attempt.hits = run.hits;
         attempt.misses = run.misses;
+        attempt.missedNotes = run.missedNotes;
         attempt.timestamp = System.currentTimeMillis();
         Background.run(() -> AppDatabase.get(app).attempts().insert(attempt), (id, error) -> {
             if (error != null && binding != null) {
