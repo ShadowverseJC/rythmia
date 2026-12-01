@@ -114,7 +114,7 @@ public class LiveStaffView extends View {
             if (np.hit == null) {
                 float noteX = centerX + (np.timeSeconds - currentProgressSeconds) * pixelsPerSecond;
                 if (noteX < centerX) {
-                    np.hit = true;
+                    np.hit = false; // marked as incorrect (miss) by default
                 }
             }
         }

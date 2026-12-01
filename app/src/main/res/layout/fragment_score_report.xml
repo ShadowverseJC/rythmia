@@ -27,33 +27,31 @@
             android:paddingBottom="28dp">
 
             <TextView
+                android:id="@+id/exercise_title_header"
                 style="@style/Text.Display"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                tools:text="Beginner Rhythm - Sixteenth Notes" />
+
+            <TextView
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:text="@string/score_report" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    style="@style/Chip.Neutral"
-                    android:text="@string/lesson_sixteenth" />
-
-                <TextView
+                    android:id="@+id/exercise_tag"
                     style="@style/Chip.Tag"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/technique_alternate_picking" />
+                    tools:text="Alternate Picking" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tempo_chip"
-                style="@style/Chip.Neutral"
-                android:layout_marginTop="8dp"
-                tools:text="120 BPM" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -71,41 +69,34 @@
                     android:layout_width="152dp"
                     android:layout_height="152dp">
 
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/grade_track" />
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/grade_arc" />
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/progress_indicator"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        app:indicatorSize="152dp"
+                        app:trackThickness="14dp"
+                        app:trackColor="#2F2942"
+                        app:indicatorColor="#9B7BFF"
+                        android:max="100"
+                        tools:progress="75" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingTop="8dp">
+                        android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/grade_value"
                             style="@style/Text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/sora_bold"
                             android:letterSpacing="-0.04"
-                            android:text="@string/grade"
-                            android:textSize="56sp" />
-
-                        <TextView
-                            style="@style/Text.Label"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/accuracy"
-                            android:textColor="@color/accent_violet_text" />
+                            tools:text="100%"
+                            android:textSize="40sp" />
                     </LinearLayout>
                 </FrameLayout>
 
@@ -116,16 +107,18 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/hits_value"
                         style="@style/Text.Display"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/notes_correct_value" />
+                        tools:text="16" />
 
                     <TextView
+                        android:id="@+id/hits_total"
                         style="@style/Text.Display"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/notes_correct_total"
+                        tools:text=" / 16"
                         android:textColor="@color/text_muted" />
                 </LinearLayout>
 
@@ -149,10 +142,11 @@
                     android:paddingBottom="14dp">
 
                     <ImageView
+                        android:id="@+id/star_icon"
                         android:layout_width="36dp"
                         android:layout_height="36dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_star_silver" />
+                        tools:src="@drawable/ic_star_gold" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -162,17 +156,19 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/star_title"
                             style="@style/Text.TitleMedium"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/silver_star" />
+                            tools:text="Gold" />
 
                         <TextView
+                            android:id="@+id/star_description"
                             style="@style/Text.BodySmall"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="@string/stars_for_lesson" />
+                            tools:text="3 stars for this lesson" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -226,17 +222,24 @@
                         android:textColor="@color/text_secondary" />
                 </LinearLayout>
 
-                <com.example.rythemia.TabStaffView
+                <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_staff"
-                    android:paddingStart="13dp"
-                    android:paddingTop="15dp"
-                    android:paddingEnd="13dp"
-                    android:paddingBottom="15dp"
-                    app:missedNotes="5,6,14,15"
-                    app:staffMode="result" />
+                    android:scrollbars="horizontal">
+
+                    <com.example.rythemia.TabStaffView
+                        android:id="@+id/tab_staff_view"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_staff"
+                        android:paddingStart="13dp"
+                        android:paddingTop="15dp"
+                        android:paddingEnd="13dp"
+                        android:paddingBottom="15dp"
+                        app:staffLayout="singleRow"
+                        app:staffMode="result" />
+                </HorizontalScrollView>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -244,6 +247,7 @@
                     android:layout_marginTop="14dp"
                     android:orientation="horizontal">
 
+                    <!-- Hits Card -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -262,14 +266,16 @@
                             android:text="@string/hit" />
 
                         <TextView
+                            android:id="@+id/hits_count"
                             style="@style/Text.StatValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="@string/hit_count"
+                            tools:text="16"
                             android:textColor="@color/feedback_hit" />
                     </LinearLayout>
 
+                    <!-- Misses Card -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -289,18 +295,21 @@
                             android:text="@string/missed" />
 
                         <TextView
+                            android:id="@+id/misses_count"
                             style="@style/Text.StatValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="@string/missed_count"
+                            tools:text="0"
                             android:textColor="@color/feedback_miss_text" />
                     </LinearLayout>
 
+                    <!-- BPM Card -->
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
+                        android:layout_weight="1"
                         android:background="@drawable/bg_raised_small"
                         android:orientation="vertical"
                         android:paddingStart="14dp"
@@ -314,67 +323,20 @@
                             android:layout_height="wrap_content"
                             android:text="@string/tempo" />
 
-                        <LinearLayout
+                        <TextView
+                            android:id="@+id/bpm_count"
+                            style="@style/Text.StatValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:baselineAligned="true"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/tempo_value"
-                                style="@style/Text.StatValue"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                tools:text="120" />
-
-                            <TextView
-                                style="@style/Text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="3dp"
-                                android:fontFamily="@font/geist_semibold"
-                                android:text="@string/bpm"
-                                android:textColor="@color/text_muted"
-                                android:textSize="13sp" />
-                        </LinearLayout>
+                            tools:text="120" />
                     </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_raised_row"
-                    android:orientation="horizontal"
-                    android:padding="14dp">
-
-                    <FrameLayout
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:background="@drawable/bg_badge_violet_small">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_gravity="center"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_lightbulb" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:id="@+id/insight"
-                        style="@style/Text.BodySmall"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:textColor="@color/text_secondary" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
+    <!-- Action bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
