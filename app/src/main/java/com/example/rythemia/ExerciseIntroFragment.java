@@ -1,12 +1,17 @@
 package com.example.rythemia;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -30,6 +35,10 @@ public class ExerciseIntroFragment extends Fragment {
     private FragmentExerciseIntroBinding binding;
     private Session session;
     private int bpm;
+
+    /** Asks for the mic, then starts the run either way; the live screen handles a denied mic. */
+    private final ActivityResultLauncher<String> askForMic = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> startRun());
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -85,11 +94,20 @@ public class ExerciseIntroFragment extends Fragment {
         binding.homeButton.setOnClickListener(v -> nav.popBackStack(R.id.dashboardFragment, false));
         
         binding.playButton.setOnClickListener(v -> {
-            Bundle args = new Bundle();
-            args.putString("exercise_id", exerciseId);
-            args.putInt("bpm", bpm);
-            nav.navigate(R.id.action_exercise_to_live, args);
+            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED) {
+                startRun();
+            } else {
+                askForMic.launch(Manifest.permission.RECORD_AUDIO);
+            }
         });
+    }
+
+    private void startRun() {
+        Bundle args = new Bundle();
+        args.putString("exercise_id", exerciseId);
+        args.putInt("bpm", bpm);
+        NavHostFragment.findNavController(this).navigate(R.id.action_exercise_to_live, args);
     }
 
     private static final class ExerciseDetailsData {
