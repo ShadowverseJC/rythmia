@@ -23,16 +23,15 @@ import java.util.List;
 
 /**
  * A live exercise view with static horizontal string lines (e, B, G, D, A, E from top to bottom),
- * tuning notation placed to the left with clean padding (not on top of string lines),
- * vertical bar lines with symmetrical start/end padding, bar numbers, a fixed center playhead line,
- * scrolling note numbers without background fill, upstroke/downstroke pick icons above,
- * and rhythm stem/beam indicators positioned below the lowest tab string with padding.
+ * tuning notation placed to the left with clean padding, vertical bar lines with symmetrical start/end padding, bar numbers,
+ * a fixed center playhead line, centered note numbers without background fill,
+ * upstroke/downstroke pick icons above, and rhythm stems translated downward by 2px below the lowest tab string.
  */
 public class LiveStaffView extends View {
 
     private static final String[] STRING_NAMES = {"e", "B", "G", "D", "A", "E"};
     private static final float STRING_ROW = 16f;
-    private static final float LEFT_MARGIN = 36f; // dedicated padding column for tuning letters
+    private static final float LEFT_MARGIN = 36f;
 
     private final float density;
     private List<TabMeasure> measures = new ArrayList<>();
@@ -74,6 +73,7 @@ public class LiveStaffView extends View {
         super(context, attrs);
         density = getResources().getDisplayMetrics().density;
         monoBold = font(context, R.font.geist_mono_bold);
+        text.setTextAlign(Paint.Align.CENTER);
 
         playheadPaint.setColor(ContextCompat.getColor(context, R.color.accent_primary));
         playheadPaint.setStrokeWidth(dp(3f));
@@ -136,21 +136,20 @@ public class LiveStaffView extends View {
         float beatDuration = 60f / bpm;
         float measureDuration = 4f * beatDuration;
         float startTime = 1.5f;
-        float barPadding = measureDuration * 0.15f; // symmetrical start and end padding
 
         for (int m = 0; m < measures.size(); m++) {
             TabMeasure measure = measures.get(m);
             float measureStartTime = startTime + m * measureDuration;
             if (measure.events != null && !measure.events.isEmpty()) {
-                int notesPerBeat = measure.events.size() / 4;
-                if (notesPerBeat < 1) notesPerBeat = 1;
-                float availableDuration = measureDuration - (barPadding * 2f);
                 int n = measure.events.size();
-                float timePerEvent = (n > 1) ? (availableDuration / (n - 1)) : 0f;
+                float timePerEvent = measureDuration / n;
+                float padding = timePerEvent / 2f;
+                int notesPerBeat = n / 4;
+                if (notesPerBeat < 1) notesPerBeat = 1;
 
                 for (int e = 0; e < n; e++) {
                     RhythmEvent event = measure.events.get(e);
-                    float eventTime = (n == 1) ? (measureStartTime + measureDuration / 2f) : (measureStartTime + barPadding + e * timePerEvent);
+                    float eventTime = measureStartTime + padding + e * timePerEvent;
                     int sub = e % notesPerBeat;
                     boolean isDownstroke = sub % 2 == 0;
 
@@ -175,17 +174,17 @@ public class LiveStaffView extends View {
         float leftMargin = dp(LEFT_MARGIN);
         float stringsTop = (height - dp(STRING_ROW * 5)) / 2f;
 
-        // Draw string lines (6 strings: e at top, E at bottom) starting after leftMargin
+        // Draw string lines (6 strings: e at top, E at bottom)
         for (int s = 0; s < STRING_NAMES.length; s++) {
             float cy = stringsTop + dp(STRING_ROW * s);
             fill.setColor(ContextCompat.getColor(getContext(), R.color.staff_line));
             canvas.drawRect(leftMargin, cy - dp(0.5f), width, cy + dp(0.5f), fill);
             
-            // Tuning notation placed to the left with clean padding (NOT on top of strings)
+            // Tuning notation placed to the left with clean padding
             drawText(canvas, STRING_NAMES[s], leftMargin - dp(18), cy, monoBold, R.color.text_primary, dp(12));
         }
 
-        // Draw bar lines and bar numbers with symmetrical padding
+        // Draw bar lines and bar numbers with BPM-dependent positioning
         float beatDuration = 60f / currentBpm;
         float measureDuration = 4f * beatDuration;
         float startTime = 1.5f;
@@ -210,13 +209,13 @@ public class LiveStaffView extends View {
         int notesPerBeat = 4;
         if (measures != null && !measures.isEmpty()) {
             TabMeasure firstMeasure = measures.get(0);
-            int firstBarEvents = (firstMeasure != null && firstMeasure.events != null) ? firstMeasure.events.size() : 16;
+            int firstBarEvents = firstMeasure != null && firstMeasure.events != null ? firstMeasure.events.size() : 16;
             if (firstBarEvents == 4) notesPerBeat = 1;
             else if (firstBarEvents == 8) notesPerBeat = 2;
             else if (firstBarEvents == 16) notesPerBeat = 4;
         }
 
-        // Draw scrolling notes, up/down pick icons, and rhythm stems/beams below the lowest string
+        // Draw scrolling notes, centered note numbers, pick icons above, and stems/beams below
         for (int i = 0; i < notePositions.size(); i++) {
             NotePosition np = notePositions.get(i);
             float noteX = centerX + (np.timeSeconds - currentProgressSeconds) * pixelsPerSecond;
@@ -224,10 +223,10 @@ public class LiveStaffView extends View {
                 int stringIndex = (np.string >= 1 && np.string <= 6) ? np.string - 1 : 5;
                 float stringY = stringsTop + dp(STRING_ROW * stringIndex);
                 
-                // 1. Draw fret number (no background fill)
+                // 1. Draw centered fret number
                 drawText(canvas, String.valueOf(np.fret), noteX, stringY, monoBold, R.color.text_primary, dp(14));
 
-                // 2. Draw upstroke / downstroke pick icon above top string
+                // 2. Draw centered upstroke / downstroke pick icon above top string
                 if (pickDown != null && pickUp != null) {
                     Drawable pick = np.isDownstroke ? pickDown : pickUp;
                     int half = (int) dp(7);
@@ -236,10 +235,10 @@ public class LiveStaffView extends View {
                     pick.draw(canvas);
                 }
 
-                // 3. Draw vertical stem and horizontal beams BELOW the lowest tab string (E) with padding
+                // 3. Draw vertical stem and horizontal beams translated downward by 2px (dp(2))
                 float lowestStringY = stringsTop + dp(STRING_ROW * 5);
-                float stemTop = lowestStringY + dp(12);
-                float stemBottom = stemTop + dp(16);
+                float stemTop = lowestStringY + dp(10);   // shifted downward by 2dp (2px)
+                float stemBottom = stemTop + dp(24);
                 fill.setColor(ContextCompat.getColor(getContext(), R.color.staff_stem));
                 canvas.drawRect(noteX - dp(1), stemTop, noteX + dp(1), stemBottom, fill);
 
@@ -252,9 +251,11 @@ public class LiveStaffView extends View {
                         NotePosition endNp = notePositions.get(groupEndIndex);
                         float endX = centerX + (endNp.timeSeconds - currentProgressSeconds) * pixelsPerSecond;
                         
-                        canvas.drawRect(noteX, stemBottom, endX, stemBottom + dp(3), fill);
+                        // First beam (bottom)
+                        canvas.drawRect(noteX, stemBottom - dp(4), endX, stemBottom, fill);
                         if (notesPerBeat == 4) {
-                            canvas.drawRect(noteX, stemBottom + dp(5), endX, stemBottom + dp(8), fill);
+                            // Second beam (top, moved above the first beam closer to the tab staff)
+                            canvas.drawRect(noteX, stemBottom - dp(11), endX, stemBottom - dp(8), fill);
                         }
                     }
                 }

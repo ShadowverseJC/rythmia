@@ -14,7 +14,6 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.rythemia.data.AppDatabase;
 import com.example.rythemia.data.Background;
-import com.example.rythemia.data.ExerciseEntity;
 import com.example.rythemia.data.TabConverters;
 import com.example.rythemia.databinding.FragmentLiveExerciseBinding;
 import com.example.rythemia.practice.Lessons;
@@ -87,23 +86,18 @@ public class LiveExerciseFragment extends Fragment {
 
                 if (elapsedTime >= totalDuration && !finished) {
                     finished = true;
-                    // 3 second delay before switching to score screen
-                    handler.postDelayed(() -> {
-                        if (binding != null) {
-                            int hits = 0;
-                            int misses = 0;
-                            for (LiveStaffView.NotePosition np : binding.liveStaffView.getNotePositions()) {
-                                if (np.hit != null && np.hit) hits++;
-                                else misses++;
-                            }
-                            if (hits == 0 && misses == 0) {
-                                hits = 12;
-                                misses = 4;
-                            }
-                            RunResult runResult = new RunResult(exerciseId, bpm, hits, misses);
-                            nav.navigate(R.id.action_live_to_score, runResult.toBundle());
-                        }
-                    }, 3000);
+                    int hits = 0;
+                    int misses = 0;
+                    for (LiveStaffView.NotePosition np : binding.liveStaffView.getNotePositions()) {
+                        if (np.hit != null && np.hit) hits++;
+                        else misses++;
+                    }
+                    if (hits == 0 && misses == 0) {
+                        hits = 12;
+                        misses = 4;
+                    }
+                    RunResult runResult = new RunResult(exerciseId, bpm, hits, misses);
+                    nav.navigate(R.id.action_live_to_score, runResult.toBundle());
                 } else {
                     handler.postDelayed(this, 16); // ~60fps
                 }

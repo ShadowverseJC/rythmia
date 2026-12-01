@@ -163,7 +163,7 @@ public class TabStaffView extends View {
         int notesPerBeat = 4;
         if (measures != null && !measures.isEmpty()) {
             TabMeasure firstMeasure = measures.get(0);
-            int firstBarEvents = (firstMeasure != null && firstMeasure.events != null) ? firstMeasure.events.size() : 16;
+            int firstBarEvents = firstMeasure != null && firstMeasure.events != null ? firstMeasure.events.size() : 16;
             if (firstBarEvents == 4) notesPerBeat = 1;
             else if (firstBarEvents == 8) notesPerBeat = 2;
             else if (firstBarEvents == 16) notesPerBeat = 4;
@@ -225,7 +225,19 @@ public class TabStaffView extends View {
                 drawNoteChip(canvas, cx, noteCenter, isMissed);
 
                 fill.setColor(color(R.color.staff_stem));
-                canvas.drawRect(cx - dp(1), beamsTop, cx + dp(1), beamsTop + dp(BEAM_ROW), fill);
+                float stemTop = noteCenter + dp(14); // start below note chip bottom (noteCenter + 12) with padding
+                float stemBottom = beamsTop + dp(BEAM_ROW);
+                if (notesPerBeat == 1) {
+                    stemTop = noteCenter + dp(14);
+                    stemBottom = noteCenter + dp(24); // quarter note stem shifted below note chip with padding
+                } else if (notesPerBeat == 2) {
+                    stemTop = noteCenter + dp(14); // eighth note stem starts below note chip with padding
+                    stemBottom = beamsTop + dp(20);
+                } else if (notesPerBeat == 4) {
+                    stemTop = noteCenter + dp(14); // sixteenth note stem starts below note chip with padding
+                    stemBottom = beamsTop + dp(22);
+                }
+                canvas.drawRect(cx - dp(1), stemTop, cx + dp(1), stemBottom, fill);
 
                 text.setTextSize(dp(11));
                 String count;
@@ -250,7 +262,7 @@ public class TabStaffView extends View {
                 canvas.drawRect(beamStart, beamsTop + dp(18), beamEnd, beamsTop + dp(22), fill);
                 canvas.drawRect(beamStart, beamsTop + dp(11), beamEnd, beamsTop + dp(15), fill);
             } else if (notesPerBeat == 2) {
-                canvas.drawRect(beamStart, beamsTop + dp(14), beamEnd, beamsTop + dp(18), fill);
+                canvas.drawRect(beamStart, beamsTop + dp(16), beamEnd, beamsTop + dp(20), fill);
             }
         }
     }
