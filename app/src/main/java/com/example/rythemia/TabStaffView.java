@@ -16,11 +16,14 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
+import com.example.rythemia.practice.TabMeasure;
+
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
- * One bar of sixteenth notes on the open low E. By default it is drawn as two stacked tab
+ * One bar of rhythm notes on the open low E. By default it is drawn as two stacked tab
  * systems (beats 1–2 and 3–4); with {@code staffLayout="singleRow"} all four beats share one
  * staff, scaled down uniformly when the view is narrower than the staff's natural width.
  * Measurements mirror the "Tab Staff" component in the Figma file.
@@ -52,6 +55,7 @@ public class TabStaffView extends View {
     private final boolean intro;
     private final boolean singleRow;
     private final Set<Integer> missed = new HashSet<>();
+    private List<TabMeasure> measures;
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -83,6 +87,11 @@ public class TabStaffView extends View {
         pickUp = ContextCompat.getDrawable(context, R.drawable.ic_pick_up);
         stroke.setStyle(Paint.Style.STROKE);
         text.setTextAlign(Paint.Align.CENTER);
+    }
+
+    public void setTabs(List<TabMeasure> measures) {
+        this.measures = measures;
+        invalidate();
     }
 
     private static Typeface font(Context context, @FontRes int id) {
@@ -136,8 +145,6 @@ public class TabStaffView extends View {
         canvas.scale(scale, scale);
         float width = contentW / scale;
         if (singleRow) {
-            // Beats 1–2 open the staff with the string names; beats 3–4 continue the same
-            // strings and close the bar.
             float half = (width - dp(NAMES_WIDTH)) / 2f;
             drawSystem(canvas, 0, 0, dp(NAMES_WIDTH) + half, 0, true, false);
             drawSystem(canvas, dp(NAMES_WIDTH) + half, 0, half, 2, false, true);
@@ -148,17 +155,24 @@ public class TabStaffView extends View {
         canvas.restore();
     }
 
-    /**
-     * Draws beats {@code firstBeat} and {@code firstBeat + 1} in the box at (left, y0) that is
-     * {@code width} wide. An opening system starts with the string names and a bar line; the
-     * last one ends with a bar line.
-     */
     private void drawSystem(Canvas canvas, float left, float y0, float width, int firstBeat,
                             boolean opening, boolean last) {
         float staffX = opening ? left + dp(NAMES_WIDTH) : left;
         float staffW = left + width - staffX;
+
+        int notesPerBeat = 4;
+        if (measures != null && !measures.isEmpty()) {
+            int totalEvents = 0;
+            for (TabMeasure m : measures) {
+                if (m.events != null) totalEvents += m.events.size();
+            }
+            if (totalEvents == 4) notesPerBeat = 1;
+            else if (totalEvents == 8) notesPerBeat = 2;
+            else if (totalEvents == 16) notesPerBeat = 4;
+        }
+
         float beatW = (staffW - dp(BEAT_INSET) * 2 - dp(BEAT_GAP)) / 2f;
-        float cellW = beatW / 4f;
+        float cellW = beatW / notesPerBeat;
 
         float stringsTop = y0 + dp(intro ? PICK_ROW : 0);
         float noteTop = stringsTop + dp(STRING_ROW * 5);
@@ -197,9 +211,9 @@ public class TabStaffView extends View {
             int beat = firstBeat + b;
             float beatX = staffX + dp(BEAT_INSET) + b * (beatW + dp(BEAT_GAP));
 
-            for (int c = 0; c < 4; c++) {
-                int note = beat * 4 + c;
-                boolean isMissed = !intro && missed.contains(note);
+            for (int c = 0; c < notesPerBeat; c++) {
+                int noteIndex = beat * notesPerBeat + c;
+                boolean isMissed = !intro && missed.contains(noteIndex);
                 float cx = beatX + cellW * (c + 0.5f);
 
                 if (intro) {
@@ -216,19 +230,30 @@ public class TabStaffView extends View {
                 canvas.drawRect(cx - dp(1), beamsTop, cx + dp(1), beamsTop + dp(BEAM_ROW), fill);
 
                 text.setTextSize(dp(11));
-                String count = c == 0 ? String.valueOf(beat + 1) : COUNTS[c];
+                String count;
+                if (notesPerBeat == 1) {
+                    count = String.valueOf(beat + 1);
+                } else if (notesPerBeat == 2) {
+                    count = c == 0 ? String.valueOf(beat + 1) : "&";
+                } else {
+                    count = c == 0 ? String.valueOf(beat + 1) : COUNTS[c];
+                }
                 boolean strong = c == 0 || isMissed;
                 int countColor = isMissed ? R.color.feedback_miss_text
                         : c == 0 ? R.color.text_primary : R.color.text_subtle;
                 drawText(canvas, count, cx, countsCenter, strong ? monoBold : monoMedium, countColor);
             }
 
-            // Two beams join the four sixteenth-note stems
+            // Beams joining stems
             float beamStart = beatX + cellW * 0.5f - dp(1);
-            float beamEnd = beatX + cellW * 3.5f + dp(1);
+            float beamEnd = beatX + cellW * (notesPerBeat - 0.5f) + dp(1);
             fill.setColor(color(R.color.staff_stem));
-            canvas.drawRect(beamStart, beamsTop + dp(18), beamEnd, beamsTop + dp(22), fill);
-            canvas.drawRect(beamStart, beamsTop + dp(11), beamEnd, beamsTop + dp(15), fill);
+            if (notesPerBeat == 4) {
+                canvas.drawRect(beamStart, beamsTop + dp(18), beamEnd, beamsTop + dp(22), fill);
+                canvas.drawRect(beamStart, beamsTop + dp(11), beamEnd, beamsTop + dp(15), fill);
+            } else if (notesPerBeat == 2) {
+                canvas.drawRect(beamStart, beamsTop + dp(14), beamEnd, beamsTop + dp(18), fill);
+            }
         }
     }
 

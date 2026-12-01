@@ -35,6 +35,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/exercise_title"
                     style="@style/Text.Display"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -154,6 +155,7 @@
                         android:minHeight="4dp" />
 
                     <com.example.rythemia.TabStaffView
+                        android:id="@+id/tab_staff_view"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_staff_small"
@@ -171,6 +173,7 @@
                         android:minHeight="4dp" />
 
                     <TextView
+                        android:id="@+id/exercise_description"
                         style="@style/Text.BodySmall"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

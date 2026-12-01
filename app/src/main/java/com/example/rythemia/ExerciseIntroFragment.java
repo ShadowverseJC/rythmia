@@ -13,21 +13,35 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.rythemia.data.AppDatabase;
 import com.example.rythemia.data.Background;
+import com.example.rythemia.data.ExerciseEntity;
 import com.example.rythemia.data.Session;
+import com.example.rythemia.data.TabConverters;
 import com.example.rythemia.databinding.FragmentExerciseIntroBinding;
 import com.example.rythemia.practice.Lessons;
 import com.example.rythemia.practice.Progress;
 import com.example.rythemia.practice.RunResult;
+import com.example.rythemia.practice.TabMeasure;
 import com.example.rythemia.practice.Tempo;
+
+import java.util.List;
 
 public class ExerciseIntroFragment extends Fragment {
 
-    /** Only Sixteenth Notes has an exercise so far; every lesson's Play opens it. */
-    private static final String LESSON = Lessons.SIXTEENTH;
-
+    private String exerciseId = Lessons.SIXTEENTH;
     private FragmentExerciseIntroBinding binding;
     private Session session;
     private int bpm;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getArguments() != null) {
+            String id = getArguments().getString("exercise_id");
+            if (id != null) {
+                exerciseId = id;
+            }
+        }
+    }
 
     @Override
     public View onCreateView(
@@ -52,9 +66,16 @@ public class ExerciseIntroFragment extends Fragment {
         showTempo();
 
         AppDatabase db = AppDatabase.get(requireContext());
-        Background.run(() -> new Progress(db.attempts().forUser(userId)), (progress, error) -> {
-            if (binding != null && progress != null) {
-                showBest(progress);
+        Background.run(() -> {
+            ExerciseEntity exercise = db.exercises().getExercise(exerciseId);
+            Progress progress = new Progress(db.attempts().forUser(userId));
+            return new ExerciseDetailsData(exercise, progress);
+        }, (data, error) -> {
+            if (binding != null && data != null) {
+                if (data.exercise != null) {
+                    showExercise(data.exercise);
+                }
+                showBest(data.progress);
             }
         });
 
@@ -65,7 +86,26 @@ public class ExerciseIntroFragment extends Fragment {
         binding.homeButton.setOnClickListener(v -> nav.popBackStack(R.id.dashboardFragment, false));
         // No playback yet: Play reports a sample run at the chosen tempo
         binding.playButton.setOnClickListener(v -> nav.navigate(R.id.action_exercise_to_score,
-                RunResult.sample(LESSON, bpm).toBundle()));
+                RunResult.sample(exerciseId, bpm).toBundle()));
+    }
+
+    private static final class ExerciseDetailsData {
+        final ExerciseEntity exercise;
+        final Progress progress;
+
+        ExerciseDetailsData(ExerciseEntity exercise, Progress progress) {
+            this.exercise = exercise;
+            this.progress = progress;
+        }
+    }
+
+    private void showExercise(ExerciseEntity exercise) {
+        binding.exerciseTitle.setText(exercise.title);
+        binding.exerciseTechnique.setText(exercise.tags);
+        binding.exerciseDescription.setText(exercise.description);
+        binding.exerciseMeta.setVisibility(View.GONE);
+        List<TabMeasure> measures = TabConverters.toTabMeasures(exercise.tabsJson);
+        binding.tabStaffView.setTabs(measures);
     }
 
     private void changeTempo(int delta) {
@@ -87,13 +127,13 @@ public class ExerciseIntroFragment extends Fragment {
     }
 
     private void showBest(Progress progress) {
-        Progress.Tier best = progress.best(LESSON);
+        Progress.Tier best = progress.best(exerciseId);
         binding.bestStar.setVisibility(best.icon != 0 ? View.VISIBLE : View.GONE);
         if (best.icon != 0) {
             binding.bestStar.setImageResource(best.icon);
         }
         binding.bestTier.setText(best.label);
-        int topSpeed = progress.topSpeed(LESSON);
+        int topSpeed = progress.topSpeed(exerciseId);
         binding.topSpeed.setText(getString(R.string.top_speed_label, topSpeed > 0
                 ? getString(R.string.bpm_format, topSpeed) : getString(R.string.no_value)));
     }

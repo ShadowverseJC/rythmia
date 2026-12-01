@@ -26,6 +26,7 @@
             android:paddingEnd="20dp"
             android:paddingBottom="40dp">
 
+            <!-- Greeting -->
             <TextView
                 android:id="@+id/greeting"
                 style="@style/Text.Display"
@@ -39,6 +40,7 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/dashboard_subtitle" />
 
+            <!-- Progress card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -119,6 +121,7 @@
                         android:textColor="@color/text_muted" />
                 </LinearLayout>
 
+                <!-- Stars earned out of the total; the fill's weight is set from the data -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="10dp"
@@ -198,70 +201,13 @@
                 android:layout_marginTop="20dp"
                 android:text="@string/rhythm_tracks" />
 
-            <LinearLayout
+            <!-- Categories RecyclerView -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/categories_recycler"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_card"
-                android:orientation="vertical"
-                android:padding="1dp">
+                android:nestedScrollingEnabled="false" />
 
-                <include
-                    android:id="@+id/track_beginner"
-                    layout="@layout/view_track_header" />
-
-                <LinearLayout
-                    android:id="@+id/beginner_lessons"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="12dp">
-
-                    <include
-                        android:id="@+id/lesson_quarter"
-                        layout="@layout/view_lesson_row" />
-
-                    <include
-                        android:id="@+id/lesson_eighth"
-                        layout="@layout/view_lesson_row"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" />
-
-                    <include
-                        android:id="@+id/lesson_sixteenth"
-                        layout="@layout/view_lesson_row"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_card"
-                android:padding="1dp">
-
-                <include
-                    android:id="@+id/track_intermediate"
-                    layout="@layout/view_track_header" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_card"
-                android:padding="1dp">
-
-                <include
-                    android:id="@+id/track_advanced"
-                    layout="@layout/view_track_header" />
-            </FrameLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>
