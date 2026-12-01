@@ -3,7 +3,7 @@ package com.example.rythemia.audio;
 import androidx.annotation.NonNull;
 
 /**
- * Adopted fft algo to fit the project. Takes in the audio and tell you how much of each frequency is in that slice.
+ * Adopted fft algo to fit make it work here. Takes in the audio and tell you how much of each frequency is in that slice.
  */
 public final class Fft {
 
@@ -38,11 +38,6 @@ public final class Fft {
         return size;
     }
 
-    /**
-     * Transforms in place. On entry {@code re} holds the samples and {@code im} is all zeros; on
-     * return they hold the spectrum, where bin {@code k} is the frequency
-     * {@code k * sampleRate / size}. Only bins up to {@code size / 2} are meaningful for audio.
-     */
     public void transform(@NonNull float[] re, @NonNull float[] im) {
         if (re.length != size || im.length != size) {
             throw new IllegalArgumentException("Expected arrays of length " + size);
