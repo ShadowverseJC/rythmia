@@ -33,6 +33,13 @@ public class LiveStaffView extends View {
     private static final float STRING_ROW = 16f;
     private static final float LEFT_MARGIN = 36f;
 
+    /** A stroke counts for a note within this share of the gap between notes... */
+    private static final float HIT_WINDOW_SHARE = 0.4f;
+    /** ...but never more than this many seconds away. */
+    private static final float MAX_HIT_WINDOW = 0.08f;
+    /** Extra wait before marking a note missed, since strokes reach the app a little late. */
+    private static final float MISS_DELAY = 0.1f;
+
     private final float density;
     private List<TabMeasure> measures = new ArrayList<>();
     private List<NotePosition> notePositions = new ArrayList<>();
@@ -55,16 +62,19 @@ public class LiveStaffView extends View {
         public final int fret;
         public final float timeSeconds;
         public final boolean isDownstroke;
+        /** How far from timeSeconds a stroke can land and still count for this note. */
+        public final float windowSeconds;
         public Boolean hit; // null = unpassed, true = hit, false = miss
 
         public NotePosition(int measureIndex, int eventIndex, int string, int fret, float timeSeconds,
-                            boolean isDownstroke) {
+                            boolean isDownstroke, float windowSeconds) {
             this.measureIndex = measureIndex;
             this.eventIndex = eventIndex;
             this.string = string;
             this.fret = fret;
             this.timeSeconds = timeSeconds;
             this.isDownstroke = isDownstroke;
+            this.windowSeconds = windowSeconds;
             this.hit = null;
         }
     }
@@ -108,17 +118,36 @@ public class LiveStaffView extends View {
 
     public void setProgress(float progressSeconds) {
         this.currentProgressSeconds = progressSeconds;
-        float centerX = getWidth() / 2f;
-        float pixelsPerSecond = dp(160f);
         for (NotePosition np : notePositions) {
-            if (np.hit == null) {
-                float noteX = centerX + (np.timeSeconds - currentProgressSeconds) * pixelsPerSecond;
-                if (noteX < centerX) {
-                    np.hit = false; // marked as incorrect (miss) by default
-                }
+            // Missed once its hit window has passed, with extra time for late strokes
+            if (np.hit == null && progressSeconds > np.timeSeconds + np.windowSeconds + MISS_DELAY) {
+                np.hit = false;
             }
         }
         invalidate();
+    }
+
+    /**
+     * Marks the note nearest a stroke as hit, if the stroke is inside that note's hit window.
+     *
+     * @return how far off the stroke was in seconds (negative is early), or NaN if no note matched
+     */
+    public float markHit(float strokeSeconds) {
+        NotePosition nearest = null;
+        float nearestOffset = 0f;
+        for (NotePosition np : notePositions) {
+            if (Boolean.TRUE.equals(np.hit)) continue;
+            float offset = strokeSeconds - np.timeSeconds;
+            if (Math.abs(offset) <= np.windowSeconds
+                    && (nearest == null || Math.abs(offset) < Math.abs(nearestOffset))) {
+                nearest = np;
+                nearestOffset = offset;
+            }
+        }
+        if (nearest == null) return Float.NaN;
+        nearest.hit = true;
+        invalidate();
+        return nearestOffset;
     }
 
     public List<NotePosition> getNotePositions() {
@@ -144,6 +173,7 @@ public class LiveStaffView extends View {
                 int n = measure.events.size();
                 float timePerEvent = measureDuration / n;
                 float padding = timePerEvent / 2f;
+                float window = Math.min(HIT_WINDOW_SHARE * timePerEvent, MAX_HIT_WINDOW);
                 int notesPerBeat = n / 4;
                 if (notesPerBeat < 1) notesPerBeat = 1;
 
@@ -155,7 +185,8 @@ public class LiveStaffView extends View {
 
                     if (event.notes != null && !event.notes.isEmpty()) {
                         TabNote note = event.notes.get(0);
-                        positions.add(new NotePosition(m, e, note.string, note.fret, eventTime, isDownstroke));
+                        positions.add(new NotePosition(m, e, note.string, note.fret, eventTime,
+                                isDownstroke, window));
                     }
                 }
             }
