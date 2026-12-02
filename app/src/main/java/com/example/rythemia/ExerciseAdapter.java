@@ -52,20 +52,28 @@ public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.Exerci
         }
         binding.tierLabel.setText(best.label);
 
-        ViewLessonDetailsBinding details = Objects.requireNonNull(binding.details);
-        details.technique.setText(exercise.tags);
-        details.summary.setText(exercise.description);
+        ViewLessonDetailsBinding details = binding.details;
+        if (details != null) {
+            details.technique.setText(exercise.tags);
+            details.summary.setText(exercise.description);
 
-        details.playButton.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onExerciseClick(exercise.id);
-            }
-        });
+            details.playButton.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onExerciseClick(exercise.id);
+                }
+            });
 
-        binding.header.setOnClickListener(v -> {
-            boolean expanded = details.getRoot().getVisibility() == View.VISIBLE;
-            setExpanded(binding, !expanded);
-        });
+            binding.header.setOnClickListener(v -> {
+                boolean expanded = details.getRoot().getVisibility() == View.VISIBLE;
+                setExpanded(binding, !expanded);
+            });
+        } else {
+            binding.header.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onExerciseClick(exercise.id);
+                }
+            });
+        }
     }
 
     private static void setExpanded(ViewLessonRowBinding binding, boolean expanded) {
