@@ -1,13 +1,9 @@
 package com.example.rythemia.audio;
 
-/** Hears about each pick stroke the microphone picks up. */
+/** Gets called for each pick stroke the mic hears. */
 public interface OnsetListener {
 
-    /**
-     * Called on the main thread for each stroke.
-     *
-     * timeNanos when the stroke was played, on the {@link System#nanoTime()} clock
-     * strength  how sharp the attack was; larger is stronger, useful for tuning
-     */
+    // Called on the main thread. timeNanos is when it was played (System.nanoTime),
+    // strength is how hard the attack was
     void onOnset(long timeNanos, float strength);
 }

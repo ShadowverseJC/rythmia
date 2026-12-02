@@ -36,7 +36,7 @@ public class ExerciseIntroFragment extends Fragment {
     private Session session;
     private int bpm;
 
-    /** Asks for the mic, then starts the run either way; the live screen handles a denied mic. */
+    // Asks for mic access, then starts the run either way
     private final ActivityResultLauncher<String> askForMic = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> startRun());
 

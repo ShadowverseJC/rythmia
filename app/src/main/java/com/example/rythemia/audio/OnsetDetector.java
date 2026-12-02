@@ -5,60 +5,55 @@ import androidx.annotation.NonNull;
 import java.util.Arrays;
 
 /**
- * Finds pick strokes in microphone audio by watching for sudden jumps in frequency content
- * ("flux"). A ringing string changes little, so a new stroke stands out even while it rings.
+ * Finds pick strokes in the mic audio. Looks for sudden jumps in the frequencies so a new stroke
+ * still shows up while the string is ringing.
  */
 public final class OnsetDetector {
 
     public static final int HOP_SIZE = 256;
     public static final int WINDOW_SIZE = 1024;
 
-    // Tuning values: starting guesses, to adjust on a real phone
-    /** Ignore strokes closer than this to the last one. */
+    // Values to tune
+    // Ignore strokes too close to the last one
     private static final float MIN_GAP_MS = 40f;
-    /** How far back the threshold looks. */
+    // How far back the threshold looks
     private static final float HISTORY_MS = 150f;
-    /** A stroke must beat the recent median flux times this, plus the offset. */
+    // A stroke has to beat the recent median times this, plus the offset
     private static final float THRESHOLD_MULTIPLIER = 1.5f;
     private static final float THRESHOLD_OFFSET = 0.05f;
-    /** Higher makes quiet sounds count for more. */
+    // Higher lets quieter sounds count more
     private static final float COMPRESSION = 1000f;
-    /** Quietest level that can count as a stroke (about -46 dB). */
+    // Quietest sound that can count as a stroke (about -46 dB)
     private static final float MIN_LEVEL = 0.005f;
 
-    /** Frequency bands up to half the sample rate. */
     private static final int BANDS = WINDOW_SIZE / 2 + 1;
-    /** Scales the FFT output so a tone of amplitude A reads as A. */
+    // Scales the FFT output
     private static final float SCALE = 4f / WINDOW_SIZE;
 
     private final Fft fft = new Fft(WINDOW_SIZE);
-    /** The last WINDOW_SIZE samples, oldest first. */
+    // Last WINDOW_SIZE samples, oldest first
     private final float[] window = new float[WINDOW_SIZE];
-    /** Fades the window's edges before the FFT. */
+    // Fades the edges of the window before the FFT
     private final float[] taper = new float[WINDOW_SIZE];
     private final float[] re = new float[WINDOW_SIZE];
     private final float[] im = new float[WINDOW_SIZE];
-    /** Band strengths from the previous window. */
     private final float[] previousBands = new float[BANDS];
-    /** Recent flux values, for the threshold. */
+    // Recent flux values for the threshold
     private final float[] history;
     private final float[] sorted;
     private final int minGapHops;
 
-    /** Calls to process() since the last reset. */
     private long hops;
     private int historyCount;
     private int historyNext;
-    /** The previous call, reported as a stroke if it was a peak. */
+    // The previous call, counted as a stroke if it was a peak
     private float candidateFlux;
     private float candidateThreshold;
     private boolean candidateLoudEnough;
-    /** Flux of the call before the candidate. */
     private float fluxBefore;
     private long lastOnsetHop;
     private float lastStrength;
 
-    /** @param sampleRate samples per second */
     public OnsetDetector(int sampleRate) {
         if (sampleRate <= 0) {
             throw new IllegalArgumentException("Sample rate must be positive: " + sampleRate);
@@ -73,7 +68,7 @@ public final class OnsetDetector {
         reset();
     }
 
-    /** Clears everything for a new take. */
+    // Clears everything for a new take
     public void reset() {
         Arrays.fill(window, 0f);
         Arrays.fill(previousBands, 0f);
@@ -104,7 +99,7 @@ public final class OnsetDetector {
         boolean loudEnough = Math.sqrt(squares / WINDOW_SIZE) >= MIN_LEVEL;
         fft.transform(re, im);
 
-        // Flux: the average rise in strength across bands (drops are ignored)
+        // Flux is how much the bands went up on average, drops don't count
         float flux = 0f;
         for (int k = 0; k < BANDS; k++) {
             float magnitude = (float) Math.sqrt(re[k] * re[k] + im[k] * im[k]) * SCALE;
@@ -117,8 +112,8 @@ public final class OnsetDetector {
         }
         flux /= BANDS;
 
-        // The previous call is a stroke if it peaked above the threshold, was loud enough,
-        // and isn't too close to the last stroke
+        // Previous call is a stroke if it peaked above the threshold, was loud enough
+        // and isn't too close to the last one
         long found = -1;
         long candidateHop = hops - 1;
         if (candidateLoudEnough
@@ -128,11 +123,11 @@ public final class OnsetDetector {
                 && candidateHop - lastOnsetHop >= minGapHops) {
             lastOnsetHop = candidateHop;
             lastStrength = candidateFlux;
-            // Peaks line up with the window's middle; calibration removes any fixed offset later
+            // Peak is around the middle of the window
             found = (candidateHop + 1) * HOP_SIZE - WINDOW_SIZE / 2;
         }
 
-        // This call becomes the next candidate
+        // This call is the next candidate
         fluxBefore = candidateFlux;
         candidateFlux = flux;
         candidateLoudEnough = loudEnough;
@@ -144,7 +139,7 @@ public final class OnsetDetector {
         return found;
     }
 
-    /** Flux of the last stroke: how big the jump was. */
+    // How big the last stroke's jump was
     public float lastStrength() {
         return lastStrength;
     }
