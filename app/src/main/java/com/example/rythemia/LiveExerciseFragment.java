@@ -1,17 +1,23 @@
 package com.example.rythemia;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.rythemia.audio.AudioInput;
 import com.example.rythemia.data.AppDatabase;
 import com.example.rythemia.data.Background;
 import com.example.rythemia.data.TabConverters;
@@ -19,10 +25,16 @@ import com.example.rythemia.databinding.FragmentLiveExerciseBinding;
 import com.example.rythemia.practice.Lessons;
 import com.example.rythemia.practice.RunResult;
 import com.example.rythemia.practice.TabMeasure;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
+import java.util.Locale;
 
 public class LiveExerciseFragment extends Fragment {
+
+    private static final String TAG = "LiveExercise";
+    /** Subtracted from every stroke's time; set it on a phone if strokes read consistently late. */
+    private static final float AUDIO_OFFSET_SECONDS = 0f;
 
     private FragmentLiveExerciseBinding binding;
     private String exerciseId = Lessons.SIXTEENTH;
@@ -32,6 +44,12 @@ public class LiveExerciseFragment extends Fragment {
     private float elapsedTime = 0f;
     private float totalDuration = 6f;
     private boolean finished = false;
+
+    private final AudioInput audio = new AudioInput();
+    private long startNanos;
+    /** For the end-of-run log line: how early or late hits were on average. */
+    private float offsetTotal;
+    private int offsetCount;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -75,17 +93,23 @@ public class LiveExerciseFragment extends Fragment {
     }
 
     private void startExerciseLoop(NavController nav) {
-        long startTime = System.currentTimeMillis();
+        if (finished) return; // Coming back from the score screen: don't start the mic again
+        startListening();
+        startNanos = System.nanoTime();
         animationRunnable = new Runnable() {
             @Override
             public void run() {
                 if (finished || binding == null) return;
-                long now = System.currentTimeMillis();
-                elapsedTime = (now - startTime) / 1000f;
+                elapsedTime = (System.nanoTime() - startNanos) / 1e9f;
                 binding.liveStaffView.setProgress(elapsedTime);
 
                 if (elapsedTime >= totalDuration && !finished) {
                     finished = true;
+                    audio.stop();
+                    if (offsetCount > 0) {
+                        Log.d(TAG, String.format(Locale.US, "average offset %+.0f ms over %d hits",
+                                offsetTotal / offsetCount * 1000, offsetCount));
+                    }
                     int hits = 0;
                     int misses = 0;
                     StringBuilder missedIndices = new StringBuilder();
@@ -112,6 +136,41 @@ public class LiveExerciseFragment extends Fragment {
             }
         };
         handler.post(animationRunnable);
+    }
+
+    private void startListening() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            showMicOff(R.string.mic_permission_denied);
+            return;
+        }
+        try {
+            audio.start(this::onStroke);
+        } catch (IllegalStateException e) {
+            showMicOff(R.string.mic_unavailable);
+        }
+    }
+
+    private void onStroke(long timeNanos, float strength) {
+        if (binding == null || finished) return;
+        float seconds = (timeNanos - startNanos) / 1e9f - AUDIO_OFFSET_SECONDS;
+        float offset = binding.liveStaffView.markHit(seconds);
+        if (!Float.isNaN(offset)) {
+            offsetTotal += offset;
+            offsetCount++;
+        }
+        Log.d(TAG, String.format(Locale.US, "stroke at %.3f s, strength %.2f, %s", seconds, strength,
+                Float.isNaN(offset) ? "no note" : String.format(Locale.US, "%+.0f ms", offset * 1000)));
+    }
+
+    private void showMicOff(@StringRes int message) {
+        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        audio.stop(); // Never listen in the background
     }
 
     @Override
