@@ -18,6 +18,8 @@
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="error_load_progress">Couldn\'t load your progress</string>
     <string name="error_save_run">Couldn\'t save this run</string>
+    <string name="mic_permission_denied">Microphone access is off, so this run won\'t be scored.</string>
+    <string name="mic_unavailable">Couldn\'t use the microphone, so this run won\'t be scored.</string>
     <string name="account_created">Account created</string>
     <string name="logout_title">Log out?</string>
     <string name="logout_message">You\'ll need your username and password to log back in.</string>
