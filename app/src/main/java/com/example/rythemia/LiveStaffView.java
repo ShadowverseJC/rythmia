@@ -33,11 +33,10 @@ public class LiveStaffView extends View {
     private static final float STRING_ROW = 16f;
     private static final float LEFT_MARGIN = 36f;
 
-    /** A stroke counts for a note within this share of the gap between notes... */
+    // Hit window is 40% of the gap between notes, max 80ms
     private static final float HIT_WINDOW_SHARE = 0.4f;
-    /** ...but never more than this many seconds away. */
     private static final float MAX_HIT_WINDOW = 0.08f;
-    /** Extra wait before marking a note missed, since strokes reach the app a little late. */
+    // Extra time before a miss since strokes come in a bit late
     private static final float MISS_DELAY = 0.1f;
 
     private final float density;
@@ -62,7 +61,7 @@ public class LiveStaffView extends View {
         public final int fret;
         public final float timeSeconds;
         public final boolean isDownstroke;
-        /** How far from timeSeconds a stroke can land and still count for this note. */
+        // How far off a stroke can be and still count
         public final float windowSeconds;
         public Boolean hit; // null = unpassed, true = hit, false = miss
 
@@ -119,7 +118,7 @@ public class LiveStaffView extends View {
     public void setProgress(float progressSeconds) {
         this.currentProgressSeconds = progressSeconds;
         for (NotePosition np : notePositions) {
-            // Missed once its hit window has passed, with extra time for late strokes
+            // Mark as missed once the hit window is over
             if (np.hit == null && progressSeconds > np.timeSeconds + np.windowSeconds + MISS_DELAY) {
                 np.hit = false;
             }
@@ -127,11 +126,8 @@ public class LiveStaffView extends View {
         invalidate();
     }
 
-    /**
-     * Marks the note nearest a stroke as hit, if the stroke is inside that note's hit window.
-     *
-     * @return how far off the stroke was in seconds (negative is early), or NaN if no note matched
-     */
+    // Marks the closest note as hit if the stroke is in its window.
+    // Returns how far off it was in seconds, or NaN if nothing matched
     public float markHit(float strokeSeconds) {
         NotePosition nearest = null;
         float nearestOffset = 0f;

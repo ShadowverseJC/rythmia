@@ -13,23 +13,19 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresPermission;
 
 /**
- * Listens to the mic on a background thread and reports each pick stroke to an
- * {@link OnsetListener} on the main thread. Call start() and stop() from the main thread.
+ * Listens to the mic on a background thread and sends each stroke to the OnsetListener on the
+ * main thread.
  */
 public final class AudioInput {
 
-    /** The one sample rate every Android phone supports. */
+    // Every Android phone supports this rate
     private static final int SAMPLE_RATE = 44100;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     @Nullable private Thread thread;
     private volatile boolean running;
 
-    /**
-     * Starts listening; does nothing if already listening.
-     *
-     * @throws IllegalStateException if the mic can't be opened, e.g. another app is using it
-     */
+    // Starts listening. Throws if the mic can't be opened (like if another app is using it)
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
     public void start(@NonNull OnsetListener listener) {
         if (thread != null) {
@@ -37,7 +33,7 @@ public final class AudioInput {
         }
         int minBytes = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT);
-        // Room for several blocks, so a slow moment on the thread doesn't lose audio
+        // Room for a few blocks so we don't lose audio
         int bufferBytes = Math.max(minBytes, OnsetDetector.HOP_SIZE * 2) * 4;
         AudioRecord record = new AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufferBytes);
@@ -50,8 +46,7 @@ public final class AudioInput {
             record.release();
             throw new IllegalStateException("Couldn't start recording");
         }
-        // Stroke times count samples from here: gaps between strokes are exact, but this
-        // starting point can be off by a few tens of ms
+        // Stroke times count from here. Gaps are exact but the start can be off a bit
         long startNanos = System.nanoTime();
 
         running = true;
@@ -59,7 +54,7 @@ public final class AudioInput {
         thread.start();
     }
 
-    /** Stops listening and frees the mic. Strokes not yet delivered are dropped. */
+    // Stops listening and frees the mic
     public void stop() {
         if (thread == null) {
             return;
@@ -78,12 +73,12 @@ public final class AudioInput {
         return thread != null;
     }
 
-    /** Runs on the background thread until stop(). */
+    // Runs on the background thread until stop()
     private void listen(AudioRecord record, OnsetListener listener, long startNanos) {
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
         } catch (RuntimeException e) {
-            // Keep going at normal priority if the phone won't allow it
+            // Fine to keep going at normal priority
         }
         OnsetDetector detector = new OnsetDetector(SAMPLE_RATE);
         short[] samples = new short[OnsetDetector.HOP_SIZE];
@@ -106,7 +101,7 @@ public final class AudioInput {
         }
     }
 
-    /** Fills samples from the mic; false if the mic stopped or failed. */
+    // Fills samples from the mic, false if it stopped or failed
     private static boolean readBlock(AudioRecord record, short[] samples) {
         int filled = 0;
         while (filled < samples.length) {

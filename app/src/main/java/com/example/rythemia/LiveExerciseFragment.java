@@ -33,7 +33,7 @@ import java.util.Locale;
 public class LiveExerciseFragment extends Fragment {
 
     private static final String TAG = "LiveExercise";
-    /** Subtracted from every stroke's time; set it on a phone if strokes read consistently late. */
+    // Shifts stroke times if they come in late
     private static final float AUDIO_OFFSET_SECONDS = 0f;
 
     private FragmentLiveExerciseBinding binding;
@@ -47,7 +47,7 @@ public class LiveExerciseFragment extends Fragment {
 
     private final AudioInput audio = new AudioInput();
     private long startNanos;
-    /** For the end-of-run log line: how early or late hits were on average. */
+    // Used for the average offset log at the end
     private float offsetTotal;
     private int offsetCount;
 
@@ -93,7 +93,7 @@ public class LiveExerciseFragment extends Fragment {
     }
 
     private void startExerciseLoop(NavController nav) {
-        if (finished) return; // Coming back from the score screen: don't start the mic again
+        if (finished) return; // Don't restart the mic when coming back from the score screen
         startListening();
         startNanos = System.nanoTime();
         animationRunnable = new Runnable() {
@@ -170,7 +170,7 @@ public class LiveExerciseFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
-        audio.stop(); // Never listen in the background
+        audio.stop(); // Stop the mic when the app goes to the background
     }
 
     @Override
